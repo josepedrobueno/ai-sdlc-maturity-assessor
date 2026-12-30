@@ -62,11 +62,6 @@ function readHashState(): { shared: SharedState | null; error: string | null } {
   if (!hash || hash === "#" || hash === "#main") {
     return { shared: null, error: null };
   }
-  // Ignore in-page anchors so Skip to content cannot wipe a results fragment
-  // or treat #main as a shared-results payload.
-  if (!/(?:^|[?#&])v=/.test(hash) && !hash.includes("v=")) {
-    return { shared: null, error: null };
-  }
   const decoded = decodeSharedState(hash);
   if (!decoded.ok) {
     return { shared: null, error: decoded.error };

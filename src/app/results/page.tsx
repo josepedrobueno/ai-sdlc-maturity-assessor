@@ -89,12 +89,14 @@ export default function ResultsPage() {
           sample: isSample,
         })}`;
 
-  const roadmapHref = `/roadmap#${encodeSharedState({
-    version: 1,
-    answers: completedAnswers,
-    teamSize: activeTeamSize,
-    sample: isSample,
-  })}`;
+  const roadmapHref = viewingShared
+    ? `/roadmap#${encodeSharedState({
+        version: 1,
+        answers: completedAnswers,
+        teamSize: activeTeamSize,
+        sample: isSample,
+      })}`
+    : "/roadmap";
 
   const even =
     score.strongestAreaIds.length === score.areas.length &&

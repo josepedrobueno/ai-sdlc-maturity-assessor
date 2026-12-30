@@ -35,5 +35,7 @@ describe("URL state", () => {
     expect(
       decodeSharedState("v=1&a=111111111111111111&t=900&s=0").ok,
     ).toBe(false);
+    expect(decodeSharedState("#garbage").ok).toBe(false);
+    expect(decodeSharedState("#a=123").ok).toBe(false);
   });
 });

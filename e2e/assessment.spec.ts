@@ -265,6 +265,38 @@ test("results empty state", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No completed assessment yet" })).toBeVisible();
 });
 
+test("malformed fragments show the invalid-link error", async ({ page }) => {
+  for (const path of ["/results#garbage", "/results#a=123", "/roadmap#garbage", "/roadmap#a=123"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "This results link cannot be opened" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Start assessment" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See sample results" })).toBeVisible();
+    await expect(page.locator("body")).not.toContainText("<script>");
+  }
+});
+
+test("own assessment stays personal after the roadmap round trip", async ({ page }) => {
+  await completeAssessment(page);
+  await expect(page.getByText("Your assessment")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit answers" })).toBeVisible();
+
+  await page.getByRole("link", { name: "See 30/60/90-day roadmap" }).click();
+  await expect(page).toHaveURL(/\/roadmap$/);
+  await page.getByLabel(/Team size/).fill("42");
+  await expect(page.getByText("Team size: 42 engineers")).toBeVisible();
+
+  await page.getByRole("link", { name: "Back to results" }).click();
+  await expect(page).toHaveURL(/\/results$/);
+  await expect(page.getByText("Your assessment")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit answers" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit a copy" })).toHaveCount(0);
+  await expect(page.getByText("You are viewing a shared result")).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "3.2 / 5" })).toBeVisible();
+
+  await page.getByRole("link", { name: "See 30/60/90-day roadmap" }).click();
+  await expect(page.getByText("Team size: 42 engineers")).toBeVisible();
+});
+
 test("skip to content keeps the results fragment", async ({ page }) => {
   await page.goto(sampleResultsPath());
   await expect(page.getByRole("heading", { name: "2.4 / 5" })).toBeVisible();

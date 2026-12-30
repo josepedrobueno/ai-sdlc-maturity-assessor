@@ -30,6 +30,7 @@ export default function RoadmapPage() {
     completedAnswers,
     activeTeamSize,
     isSample,
+    viewingShared,
     setTeamSize,
   } = useAppState();
   const [phase, setPhase] = useState<30 | 60 | 90>(30);
@@ -69,9 +70,14 @@ export default function RoadmapPage() {
       <div className="stack">
         <h1>This results link cannot be opened</h1>
         <p className="alert">{shareError}</p>
-        <Link className="button" href="/assess">
-          Start assessment
-        </Link>
+        <div className="actions">
+          <Link className="button" href="/assess">
+            Start assessment
+          </Link>
+          <Link className="button secondary" href={sampleResultsPath()}>
+            See sample results
+          </Link>
+        </div>
       </div>
     );
   }
@@ -93,12 +99,14 @@ export default function RoadmapPage() {
     );
   }
 
-  const resultsHref = `/results#${encodeSharedState({
-    version: 1,
-    answers: completedAnswers,
-    teamSize: activeTeamSize,
-    sample: isSample,
-  })}`;
+  const resultsHref = viewingShared
+    ? `/results#${encodeSharedState({
+        version: 1,
+        answers: completedAnswers,
+        teamSize: activeTeamSize,
+        sample: isSample,
+      })}`
+    : "/results";
 
   const currentPhase = roadmap.phases.find((item) => item.id === phase);
 
