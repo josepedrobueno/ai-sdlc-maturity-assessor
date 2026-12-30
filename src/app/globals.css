@@ -10,7 +10,7 @@
   --line: #6b7280;
   --focus: #0f1b2d;
   --track: #e2e1df;
-  --selected: #f6df9c;
+  --selected: #e8eaee;
   --space: 1.25rem;
   --radius: 2px;
   --header-h: 56px;
@@ -55,10 +55,26 @@ legend {
   font-weight: 700;
 }
 
+h1,
+h2,
+h3,
+legend {
+  color: var(--ink);
+}
+
 h1 {
   font-size: clamp(1.7rem, 4vw, 2.6rem);
   line-height: 1.15;
   letter-spacing: -0.03em;
+}
+
+h1::after {
+  content: "";
+  display: block;
+  width: 3rem;
+  height: 3px;
+  margin-top: 0.55rem;
+  background: var(--sun);
 }
 
 h2 {
@@ -103,8 +119,9 @@ textarea:focus-visible {
   position: absolute;
   left: 0.75rem;
   top: -3rem;
-  background: var(--sun);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+  border-bottom: 3px solid var(--sun);
   padding: 0.6rem 0.9rem;
   min-height: 44px;
   z-index: 20;
@@ -118,8 +135,12 @@ textarea:focus-visible {
   position: sticky;
   top: 0;
   z-index: 10;
-  background: var(--paper);
-  border-bottom: 1px solid var(--line);
+  background: var(--ink);
+  border-bottom: 3px solid var(--sun);
+}
+
+.site-header a:focus-visible {
+  outline-color: var(--paper);
 }
 
 .header-inner,
@@ -145,6 +166,7 @@ textarea:focus-visible {
   text-decoration: none;
   font-size: 0.95rem;
   white-space: nowrap;
+  color: var(--paper);
 }
 
 .nav {
@@ -167,6 +189,10 @@ textarea:focus-visible {
   color: var(--ink);
   font: inherit;
   cursor: pointer;
+}
+
+.site-header .nav a {
+  color: var(--paper);
 }
 
 .page {
@@ -205,8 +231,8 @@ textarea:focus-visible {
   min-width: 44px;
   padding: 0.7rem 1.1rem;
   border: 2px solid var(--ink);
-  background: var(--sun);
-  color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
   text-decoration: none;
   font: inherit;
   cursor: pointer;
@@ -214,6 +240,7 @@ textarea:focus-visible {
 
 .button.secondary {
   background: var(--paper);
+  color: var(--ink);
 }
 
 .button:disabled {
@@ -285,8 +312,8 @@ textarea:focus-visible {
   grid-template-columns: 44px 1fr;
   align-items: center;
   min-height: 44px;
-  border: 1px solid var(--line);
-  background: var(--paper);
+  border: 2px solid var(--line);
+  background: var(--white);
   cursor: pointer;
 }
 
@@ -312,12 +339,13 @@ textarea:focus-visible {
 
 .scale-option input:checked {
   background: var(--sun);
-  box-shadow: inset 0 0 0 4px var(--ink);
+  box-shadow: inset 0 0 0 6px var(--ink);
 }
 
 .scale-option:has(input:checked) {
   border-color: var(--ink);
   background: var(--selected);
+  color: var(--ink);
 }
 
 .scale-option:has(input:focus-visible) {
@@ -346,7 +374,7 @@ textarea:focus-visible {
   border: 2px solid var(--ink);
   color: var(--ink);
   padding: 0.8rem 0.9rem;
-  background: var(--selected);
+  background: var(--white);
 }
 
 .badge {
@@ -359,16 +387,15 @@ textarea:focus-visible {
   font-weight: 700;
 }
 
-.badge.strong {
+.badge.strong,
+.badge.focus {
   color: var(--ink);
-  background: var(--sun);
+  background: var(--white);
   border-color: var(--ink);
 }
 
-.badge.focus {
-  color: var(--ink);
-  background: var(--paper);
-  border-color: var(--ink);
+.badge.strong {
+  box-shadow: inset 0 -2px 0 var(--sun);
 }
 
 .score-hero {
@@ -427,7 +454,9 @@ details.panel summary {
 }
 
 .tab[aria-selected="true"] {
-  background: var(--sun);
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: inset 0 -3px 0 var(--sun);
 }
 
 .diagram {
@@ -451,14 +480,24 @@ details.panel summary {
 .video-slot {
   display: grid;
   gap: 0.75rem;
+  max-width: 100%;
+}
+
+.video-figure {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  max-width: 100%;
 }
 
 .video-frame {
   position: relative;
   width: 100%;
+  max-width: 100%;
   aspect-ratio: 16 / 9;
   background: var(--ink);
   border: 1px solid var(--line);
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -466,8 +505,10 @@ details.panel summary {
 .video-frame video {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  max-width: 100%;
+  object-fit: contain;
   display: block;
+  background: var(--ink);
 }
 
 .video-note {

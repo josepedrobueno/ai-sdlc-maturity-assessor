@@ -1,39 +1,46 @@
-import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
 import { WhiteboardVideo } from "./WhiteboardVideo";
 import { whiteboardVideo } from "@/lib/video-config";
 
 describe("WhiteboardVideo", () => {
+  afterEach(() => {
+    cleanup();
+  });
+
   it("shows a poster and coming-soon note when the video is pending", () => {
-    render(<WhiteboardVideo config={whiteboardVideo} />);
+    render(
+      <WhiteboardVideo
+        config={{
+          ...whiteboardVideo,
+          status: "pending",
+          videoSrc: null,
+          posterSrc: "/video/whiteboard-poster.png",
+          comingSoonNote: "The whiteboard video is coming soon.",
+        }}
+      />,
+    );
     expect(screen.getByRole("img")).toHaveAttribute(
       "src",
-      whiteboardVideo.posterSrc,
+      "/video/whiteboard-poster.png",
     );
     expect(screen.getByText(/coming soon/i)).toBeInTheDocument();
     expect(document.querySelector("video")).toBeNull();
   });
 
-  it("uses a controlled player with poster, no autoplay, and captions when ready", () => {
-    render(
-      <WhiteboardVideo
-        config={{
-          ...whiteboardVideo,
-          status: "ready",
-          videoSrc: "/video/whiteboard.mp4",
-          captionsSrc: "/video/whiteboard.vtt",
-        }}
-      />,
-    );
+  it("embeds the approved video with poster, controls, and no autoplay", () => {
+    render(<WhiteboardVideo />);
     const video = document.querySelector("video");
     expect(video).not.toBeNull();
-    expect(video).toHaveAttribute("poster", whiteboardVideo.posterSrc);
+    expect(video).toHaveAttribute("poster", "/video/whiteboard-poster.png");
     expect(video).toHaveAttribute("controls");
-    expect(video).toHaveAttribute("preload", "metadata");
+    expect(video).toHaveAttribute("playsinline");
+    expect(video).toHaveAttribute("preload", "none");
     expect(video).not.toHaveAttribute("autoplay");
-    expect(document.querySelector("track")).toHaveAttribute(
+    expect(document.querySelector("source")).toHaveAttribute(
       "src",
-      "/video/whiteboard.vtt",
+      "/video/whiteboard.mp4",
     );
+    expect(screen.getByText(/60-second whiteboard walkthrough/i)).toBeInTheDocument();
   });
 });

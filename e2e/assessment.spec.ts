@@ -262,11 +262,27 @@ test("Edit a copy loads the shared answers into the local assessment", async ({ 
   await expectScores(page, SAMPLE_SCORES.overall, SAMPLE_SCORES.areas);
 });
 
-test("how it was built is linked and shows the poster", async ({ page }) => {
+test("how it was built embeds the whiteboard video", async ({ page, request }) => {
   await page.goto("/");
   await page.getByRole("navigation").getByRole("link", { name: "How it was built" }).click();
   await expect(page.getByRole("heading", { name: "How it was built" })).toBeVisible();
-  await expect(page.getByRole("img", { name: /whiteboard video/i })).toBeVisible();
+
+  const video = page.locator("video");
+  await expect(video).toBeVisible();
+  await expect(video).toHaveAttribute("poster", "/video/whiteboard-poster.png");
+  await expect(video).toHaveAttribute("controls", "");
+  await expect(video).toHaveAttribute("preload", "none");
+  await expect(video).not.toHaveAttribute("autoplay");
+  await expect(video.locator("source")).toHaveAttribute("src", "/video/whiteboard.mp4");
+  await expect(video.locator("source")).toHaveAttribute("type", "video/mp4");
+  await expect(page.getByText(/60-second whiteboard walkthrough/i)).toBeVisible();
+
+  const mp4 = await request.get("/video/whiteboard.mp4");
+  expect(mp4.status()).toBe(200);
+  expect(mp4.headers()["content-type"] ?? "").toMatch(/video\/mp4|application\/octet-stream/);
+
+  const poster = await request.get("/video/whiteboard-poster.png");
+  expect(poster.status()).toBe(200);
 });
 
 test("results empty state", async ({ page }) => {
@@ -346,7 +362,7 @@ test("keyboard can complete the full assessment with visible focus", async ({ pa
 
 test("pages do not overflow at 375 pixels wide", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  const paths = ["/", "/assess", sampleResultsPath(), "/roadmap"];
+  const paths = ["/", "/assess", sampleResultsPath(), "/roadmap", "/how-it-was-built"];
   for (const path of paths) {
     await page.goto(path);
     const overflow = await page.evaluate(

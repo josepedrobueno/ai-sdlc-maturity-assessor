@@ -12,7 +12,7 @@ The sample company is **Northbridge Retail**. All companies, answers, and ROI fi
 - Deterministic roadmap, quick wins, and labeled ROI estimates
 - One-click **See sample results**
 - Shareable results links with state in the URL fragment
-- **How it was built** page with a video slot and poster
+- **How it was built** page with the 60-second whiteboard video
 
 No login, no database, no live AI model, and no required environment secrets.
 
@@ -85,19 +85,14 @@ Completed answers, team size, sample flag, and format version are encoded in the
 
 ## Whiteboard video
 
-Configuration lives in `src/lib/video-config.ts`.
+The How it was built page embeds the approved 60-second video.
 
-Until the final files arrive, the page shows `public/video/whiteboard-poster.svg` and a coming-soon note. There is no empty player.
+- Video: `public/video/whiteboard.mp4`
+- Poster: `public/video/whiteboard-poster.png`
+- Player: controls, `playsInline`, `preload="none"`, no autoplay
+- Configuration: `src/lib/video-config.ts`
 
-To add the supplied video:
-
-1. Place the video at `public/video/whiteboard.mp4`
-2. Replace the poster with the supplied image, keeping a 16:9 poster path in the config
-3. Add captions at `public/video/whiteboard.vtt` if available
-4. Set `status` to `"ready"`, `videoSrc` to `/video/whiteboard.mp4`, and `captionsSrc` if captions exist
-5. Update the transcript to match the video
-
-The final video has **not** been added yet.
+Captions can be added later at `public/video/whiteboard.vtt` by setting `captionsSrc` in the config. The transcript on the page matches the spoken walkthrough.
 
 ## Deployment
 

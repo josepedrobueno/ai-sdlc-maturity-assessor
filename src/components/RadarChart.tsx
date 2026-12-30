@@ -51,8 +51,8 @@ export function RadarChart({ areas }: { areas: AreaScore[] }) {
             key={level}
             points={ringPoints(level)}
             fill="none"
-            stroke="var(--ink)"
-            strokeOpacity={level === 5 ? 0.9 : 0.25}
+            stroke="var(--slate)"
+            strokeOpacity={level === 5 ? 0.9 : 0.55}
           />
         ))}
         {AREAS.map((area, index) => {
@@ -65,8 +65,8 @@ export function RadarChart({ areas }: { areas: AreaScore[] }) {
                 y1={CENTER}
                 x2={end.x}
                 y2={end.y}
-                stroke="var(--ink)"
-                strokeOpacity="0.35"
+                stroke="var(--slate)"
+                strokeOpacity="0.7"
               />
               <text
                 x={label.x}
@@ -84,11 +84,25 @@ export function RadarChart({ areas }: { areas: AreaScore[] }) {
         })}
         <polygon
           points={polygon}
-          fill="var(--sun)"
-          fillOpacity="0.45"
+          fill="var(--ink)"
+          fillOpacity="0.15"
           stroke="var(--ink)"
           strokeWidth="2"
         />
+        {values.map((value, index) => {
+          const { x, y } = point(index, value);
+          return (
+            <circle
+              key={AREAS[index].id}
+              cx={x}
+              cy={y}
+              r="4"
+              fill="var(--sun)"
+              stroke="var(--ink)"
+              strokeWidth="1"
+            />
+          );
+        })}
       </svg>
       <figcaption className="muted">
         Radar chart of the six area scores. The same values are listed in the
