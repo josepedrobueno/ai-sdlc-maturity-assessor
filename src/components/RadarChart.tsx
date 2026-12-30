@@ -51,7 +51,7 @@ export function RadarChart({ areas }: { areas: AreaScore[] }) {
             key={level}
             points={ringPoints(level)}
             fill="none"
-            stroke="#0F1B2D"
+            stroke="var(--ink)"
             strokeOpacity={level === 5 ? 0.9 : 0.25}
           />
         ))}
@@ -65,7 +65,7 @@ export function RadarChart({ areas }: { areas: AreaScore[] }) {
                 y1={CENTER}
                 x2={end.x}
                 y2={end.y}
-                stroke="#0F1B2D"
+                stroke="var(--ink)"
                 strokeOpacity="0.35"
               />
               <text
@@ -73,7 +73,7 @@ export function RadarChart({ areas }: { areas: AreaScore[] }) {
                 y={label.y}
                 textAnchor="middle"
                 dominantBaseline="middle"
-                fill="#0F1B2D"
+                fill="var(--ink)"
                 fontSize="12"
                 fontWeight="700"
               >
@@ -84,9 +84,9 @@ export function RadarChart({ areas }: { areas: AreaScore[] }) {
         })}
         <polygon
           points={polygon}
-          fill="#F5B700"
+          fill="var(--sun)"
           fillOpacity="0.45"
-          stroke="#0F1B2D"
+          stroke="var(--ink)"
           strokeWidth="2"
         />
       </svg>

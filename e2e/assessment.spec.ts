@@ -101,6 +101,15 @@ test("landing page shows the main actions above the fold", async ({ page }) => {
   await expect(page.getByRole("link", { name: "See sample results" })).toBeVisible();
 });
 
+test("assessment options are specific to each question", async ({ page }) => {
+  await page.goto("/assess");
+  await expect(
+    page.getByText("Used ad hoc for autocomplete or snippets"),
+  ).toBeVisible();
+  await expect(page.getByText("Isolated experiments")).toHaveCount(0);
+  await expect(page.getByText("Not used in daily coding")).toBeVisible();
+});
+
 test("assessment validation, back, refresh, and reset", async ({ page }) => {
   await page.goto("/assess");
   await page.getByRole("button", { name: "Next" }).click();
@@ -333,6 +342,19 @@ test("keyboard can complete the full assessment with visible focus", async ({ pa
 
   await expect(page.getByRole("heading", { name: "3.0 / 5" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Edit answers" })).toBeVisible();
+});
+
+test("pages do not overflow at 375 pixels wide", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  const paths = ["/", "/assess", sampleResultsPath(), "/roadmap"];
+  for (const path of paths) {
+    await page.goto(path);
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
+    );
+    expect(overflow, path).toBe(false);
+    await expectTapTargets(page);
+  }
 });
 
 test("tap targets on every page are at least 44 by 44 pixels", async ({ page }) => {

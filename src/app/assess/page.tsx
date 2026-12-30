@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppState } from "@/components/AppState";
-import { SCALE_OPTIONS } from "@/lib/levels";
+import { LEVEL_NAMES } from "@/lib/levels";
 import { AREAS, QUESTIONS, questionsForArea } from "@/lib/questions";
 import type { ScoreValue } from "@/lib/types";
 
@@ -83,10 +83,11 @@ export default function AssessPage() {
         <fieldset className="question" key={question.id}>
           <legend>{question.prompt}</legend>
           <p className="help">
-            Low: {question.lowHint} High: {question.highHint}
+            Choose the statement that best matches this team. 1 is Ad hoc and 5
+            is AI-native.
           </p>
           <div className="scale">
-            {SCALE_OPTIONS.map((option) => {
+            {question.options.map((option) => {
               const inputId = `${question.id}-${option.value}`;
               return (
                 <label className="scale-option" htmlFor={inputId} key={option.value}>
@@ -101,8 +102,10 @@ export default function AssessPage() {
                     }
                   />
                   <span>
-                    {option.value} {option.label}
-                    <span className="muted"> — {option.description}</span>
+                    <span className="option-scale">
+                      {option.value} {LEVEL_NAMES[option.value]}
+                    </span>
+                    <span className="option-label"> — {option.label}</span>
                   </span>
                 </label>
               );

@@ -3,13 +3,14 @@
   --paper: #f7f5f0;
   --sun: #f5b700;
   --slate: #6b7280;
-  --slate-text: #4b5563;
-  --card: #fffdf8;
+  /* Slate mixed toward Ink Navy so secondary text stays on-palette and above 4.5:1 on Paper. */
+  --slate-text: #5d6574;
+  --white: #ffffff;
+  --card: #ffffff;
   --line: #6b7280;
   --focus: #0f1b2d;
-  --status-strong: #1f4d3a;
-  --status-focus: #7a2e2a;
-  --status-note: #5c4a1f;
+  --track: #e2e1df;
+  --selected: #f6df9c;
   --space: 1.25rem;
   --radius: 2px;
   --header-h: 56px;
@@ -256,7 +257,7 @@ textarea:focus-visible {
 
 .progress-bar {
   height: 8px;
-  background: #e8e4dc;
+  background: var(--track);
   border: 1px solid var(--line);
 }
 
@@ -289,6 +290,16 @@ textarea:focus-visible {
   cursor: pointer;
 }
 
+.scale-option > span {
+  min-width: 0;
+  padding: 0.55rem 0.7rem 0.55rem 0;
+  overflow-wrap: anywhere;
+}
+
+.option-scale {
+  font-weight: 700;
+}
+
 .scale-option input {
   appearance: none;
   width: 22px;
@@ -306,7 +317,7 @@ textarea:focus-visible {
 
 .scale-option:has(input:checked) {
   border-color: var(--ink);
-  background: #fff8de;
+  background: var(--selected);
 }
 
 .scale-option:has(input:focus-visible) {
@@ -332,10 +343,10 @@ textarea:focus-visible {
 }
 
 .alert {
-  border: 2px solid var(--status-focus);
-  color: var(--status-focus);
+  border: 2px solid var(--ink);
+  color: var(--ink);
   padding: 0.8rem 0.9rem;
-  background: var(--card);
+  background: var(--selected);
 }
 
 .badge {
@@ -349,11 +360,15 @@ textarea:focus-visible {
 }
 
 .badge.strong {
-  color: var(--status-strong);
+  color: var(--ink);
+  background: var(--sun);
+  border-color: var(--ink);
 }
 
 .badge.focus {
-  color: var(--status-focus);
+  color: var(--ink);
+  background: var(--paper);
+  border-color: var(--ink);
 }
 
 .score-hero {

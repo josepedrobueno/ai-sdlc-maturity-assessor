@@ -16,4 +16,22 @@ describe("question bank", () => {
       ).toHaveLength(3);
     }
   });
+
+  it("gives every question five topic-specific options, and no two questions share an option set", () => {
+    const seen = new Map<string, string>();
+    for (const question of QUESTIONS) {
+      expect(question.options.map((option) => option.value)).toEqual([
+        1, 2, 3, 4, 5,
+      ]);
+      for (const option of question.options) {
+        expect(option.label.trim().length).toBeGreaterThan(0);
+        expect(option.label.length).toBeLessThanOrEqual(72);
+      }
+      const key = question.options.map((option) => option.label).join(" | ");
+      const previous = seen.get(key);
+      expect(previous, `${question.id} repeats the option set of ${previous}`).toBeUndefined();
+      seen.set(key, question.id);
+    }
+    expect(seen.size).toBe(18);
+  });
 });

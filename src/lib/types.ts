@@ -24,12 +24,16 @@ export interface AreaDefinition {
   summary: string;
 }
 
+export interface QuestionOption {
+  value: ScoreValue;
+  label: string;
+}
+
 export interface QuestionDefinition {
   id: string;
   areaId: AreaId;
   prompt: string;
-  lowHint: string;
-  highHint: string;
+  options: QuestionOption[];
 }
 
 export interface AreaScore {
