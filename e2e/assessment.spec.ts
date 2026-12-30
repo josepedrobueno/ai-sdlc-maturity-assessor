@@ -1,13 +1,97 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { mkdir } from "node:fs/promises";
 import { sampleResultsPath } from "../src/lib/sample";
 
-async function answerCurrentStep(page: import("@playwright/test").Page, value: string) {
+const SAMPLE_SCORES = {
+  overall: "2.4 / 5",
+  level: "Emerging",
+  areas: [
+    ["AI coding assistants", "3.7 / 5 · Scaled"],
+    ["AI code review & testing", "2.7 / 5 · Defined"],
+    ["Agentic workflows", "1.7 / 5 · Emerging"],
+    ["Governance & security", "1.7 / 5 · Emerging"],
+    ["Metrics", "2.3 / 5 · Emerging"],
+    ["Enablement & training", "2.7 / 5 · Defined"],
+  ],
+};
+
+async function answerCurrentStep(page: Page, value: string) {
   const groups = page.locator("fieldset.question");
   const count = await groups.count();
   for (let index = 0; index < count; index += 1) {
     await groups.nth(index).locator(`input[value="${value}"]`).check();
   }
+}
+
+async function completeAssessment(page: Page, lastStepValue = "4") {
+  await page.goto("/assess");
+  for (let step = 0; step < 6; step += 1) {
+    await expect(page.getByText(`Step ${step + 1} of 6`)).toBeVisible();
+    await answerCurrentStep(page, step === 5 ? lastStepValue : "3");
+    await page.getByRole("button", { name: step === 5 ? "See results" : "Next" }).click();
+  }
+}
+
+async function expectScores(
+  page: Page,
+  overall: string,
+  areas: string[][],
+) {
+  await expect(page.getByRole("heading", { name: overall })).toBeVisible();
+  for (const [name, score] of areas) {
+    const card = page.locator("article.card").filter({ hasText: name });
+    await expect(card.getByRole("heading", { name })).toBeVisible();
+    await expect(card.getByText(score)).toBeVisible();
+  }
+}
+
+async function saveShot(page: Page, name: string) {
+  await mkdir("/opt/cursor/artifacts", { recursive: true });
+  await mkdir("docs/screenshots", { recursive: true });
+  await page.screenshot({ path: `/opt/cursor/artifacts/${name}.png`, fullPage: true });
+  await page.screenshot({ path: `docs/screenshots/${name}.png`, fullPage: true });
+}
+
+async function visibleFocus(page: Page) {
+  const focused = page.locator(":focus");
+  await expect(focused).toBeVisible();
+  const outline = await focused.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth,
+    };
+  });
+  expect(outline.outlineStyle).not.toBe("none");
+  expect(Number.parseFloat(outline.outlineWidth)).toBeGreaterThan(0);
+}
+
+async function expectTapTargets(page: Page) {
+  const failures = await page.evaluate(() => {
+    const nodes = [
+      ...document.querySelectorAll<HTMLElement>(
+        "a, button, summary, label.scale-option, input:not([type=radio]), textarea, select",
+      ),
+    ];
+    return nodes.flatMap((node) => {
+      const style = getComputedStyle(node);
+      if (style.display === "none" || style.visibility === "hidden") {
+        return [];
+      }
+      const rect = node.getBoundingClientRect();
+      if (rect.width === 0 && rect.height === 0) {
+        return [];
+      }
+      if (rect.width + 0.5 < 44 || rect.height + 0.5 < 44) {
+        return [
+          `${node.tagName.toLowerCase()} "${(node.textContent ?? "").trim().slice(0, 40)}" ${Math.round(rect.width)}x${Math.round(rect.height)}`,
+        ];
+      }
+      return [];
+    });
+  });
+  expect(failures, failures.join("\n")).toEqual([]);
 }
 
 test("landing page shows the main actions above the fold", async ({ page }) => {
@@ -36,36 +120,113 @@ test("assessment validation, back, refresh, and reset", async ({ page }) => {
 });
 
 test("completing 18 questions opens results, radar, and roadmap", async ({ page }) => {
-  await page.goto("/assess");
-  for (let step = 0; step < 6; step += 1) {
-    await answerCurrentStep(page, step === 5 ? "4" : "3");
-    await page.getByRole("button", { name: step === 5 ? "See results" : "Next" }).click();
-  }
-  await expect(page).toHaveURL(/\/results/);
-  await expect(page.getByRole("heading", { name: /\/ 5/ })).toBeVisible();
+  await completeAssessment(page);
+  await expect(page).toHaveURL(/\/results$/);
+  await expect(page.getByText("Your assessment")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit answers" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Edit a copy" })).toHaveCount(0);
+  await expectScores(page, "3.2 / 5", [
+    ["AI coding assistants", "3.0 / 5 · Defined"],
+    ["AI code review & testing", "3.0 / 5 · Defined"],
+    ["Agentic workflows", "3.0 / 5 · Defined"],
+    ["Governance & security", "3.0 / 5 · Defined"],
+    ["Metrics", "3.0 / 5 · Defined"],
+    ["Enablement & training", "4.0 / 5 · Scaled"],
+  ]);
+  await expect(page.getByText("Defined").first()).toBeVisible();
   await expect(page.getByRole("img", { name: /Maturity by area/ })).toBeVisible();
   await page.getByRole("link", { name: "See 30/60/90-day roadmap" }).click();
   await expect(page.getByRole("heading", { name: "30/60/90-day roadmap" })).toBeVisible();
   await expect(page.getByText(/Estimates based on fictional assumptions/)).toBeVisible();
 });
 
+test("editing an answer updates scores and the radar chart, and Start over clears", async ({
+  page,
+}, testInfo) => {
+  await completeAssessment(page);
+  await expect(page.getByRole("heading", { name: "3.2 / 5" })).toBeVisible();
+  const before = await page.locator("#radar-desc").textContent();
+
+  await page.getByRole("link", { name: "Edit answers" }).click();
+  await expect(page.getByText("Step 1 of 6")).toBeVisible();
+  await page.locator('input[name="ca-adoption"][value="5"]').check();
+  for (let step = 0; step < 6; step += 1) {
+    await expect(page.getByText(`Step ${step + 1} of 6`)).toBeVisible();
+    await page.getByRole("button", { name: step === 5 ? "See results" : "Next" }).click();
+  }
+
+  await expect(page.getByRole("heading", { name: "3.3 / 5" })).toBeVisible();
+  await expect(
+    page.locator("article.card").filter({ hasText: "AI coding assistants" }).getByText("3.7 / 5 · Scaled"),
+  ).toBeVisible();
+  const after = await page.locator("#radar-desc").textContent();
+  expect(after).not.toEqual(before);
+  expect(after).toContain("AI coding assistants: 3.7");
+  await saveShot(page, `${testInfo.project.name}_results_after_edit`);
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.getByRole("heading", { name: "AI-SDLC Maturity Assessor" })).toBeVisible();
+  await page.goto("/results");
+  await expect(page.getByRole("heading", { name: "No completed assessment yet" })).toBeVisible();
+  await saveShot(page, `${testInfo.project.name}_results_after_start_over`);
+});
+
 test("sample results, sharing, and a fresh session", async ({ browser, page }) => {
   await page.goto("/");
   await page.getByRole("link", { name: "See sample results" }).click();
   await expect(page.getByText("Fictional sample · Northbridge Retail")).toBeVisible();
+  await expectScores(page, SAMPLE_SCORES.overall, SAMPLE_SCORES.areas);
   await expect(page.getByRole("img", { name: /Maturity by area/ })).toBeVisible();
 
   await page.getByRole("link", { name: "See 30/60/90-day roadmap" }).click();
   await page.getByLabel(/Team size/).fill("42");
   await expect(page.getByText("Team size: 42 engineers")).toBeVisible();
+  const roiText = await page.locator("section[aria-labelledby='roi-heading']").innerText();
+  const roadmapAction = await page.locator("article.card h3").first().textContent();
 
-  const shareUrl = page.url().replace("/roadmap", "/results");
+  await page.getByRole("link", { name: "Back to results" }).click();
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy results link" }).click();
+  await expect(page.getByRole("status")).toHaveText("Link copied.");
+  const shareUrl = await page.evaluate(() => navigator.clipboard.readText());
+  expect(shareUrl).toContain("/results#v=1");
+  expect(shareUrl).toContain("t=42");
+
   const fresh = await browser.newContext();
   const freshPage = await fresh.newPage();
   await freshPage.goto(shareUrl);
   await expect(freshPage.getByText("Fictional sample · Northbridge Retail")).toBeVisible();
+  await expectScores(freshPage, SAMPLE_SCORES.overall, SAMPLE_SCORES.areas);
   await expect(freshPage.getByRole("img", { name: /Maturity by area/ })).toBeVisible();
+  await freshPage.getByRole("link", { name: "See 30/60/90-day roadmap" }).click();
+  await expect(freshPage.getByText("Team size: 42 engineers")).toBeVisible();
+  await expect(freshPage.locator("article.card h3").first()).toHaveText(roadmapAction ?? "");
+  const freshRoi = await freshPage.locator("section[aria-labelledby='roi-heading']").innerText();
+  expect(freshRoi).toContain("Team size: 42 engineers");
+  expect(roiText).toContain("Team size: 42 engineers");
   await fresh.close();
+});
+
+test("copy confirmation and manual-copy fallback", async ({ page, context }, testInfo) => {
+  await page.goto(sampleResultsPath());
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.getByRole("button", { name: "Copy results link" }).click();
+  await expect(page.getByRole("status")).toHaveText("Link copied.");
+  await saveShot(page, `${testInfo.project.name}_copy_confirmation`);
+
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: {
+        writeText: () => Promise.reject(new Error("denied")),
+      },
+    });
+  });
+  await page.reload();
+  await page.getByRole("button", { name: "Copy results link" }).click();
+  await expect(page.getByLabel(/Copy did not work automatically/)).toBeVisible();
+  await expect(page.locator("#manual-link")).toHaveValue(/\/results#v=1/);
+  await saveShot(page, `${testInfo.project.name}_copy_fallback`);
 });
 
 test("shared links do not overwrite an in-progress assessment", async ({ page }) => {
@@ -77,6 +238,19 @@ test("shared links do not overwrite an in-progress assessment", async ({ page })
   ).toBeVisible();
   await page.goto("/assess");
   await expect(page.locator('input[name="ca-adoption"][value="5"]')).toBeChecked();
+});
+
+test("Edit a copy loads the shared answers into the local assessment", async ({ page }) => {
+  await page.goto("/assess");
+  await page.locator('input[name="ca-adoption"][value="5"]').check();
+  await page.goto(sampleResultsPath());
+  await page.getByRole("button", { name: "Edit a copy" }).click();
+  await expect(page).toHaveURL(/\/assess/);
+  await expect(page.locator('input[name="ca-adoption"][value="4"]')).toBeChecked();
+  await page.goto("/results");
+  await expect(page.getByText("Your assessment")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit answers" })).toBeVisible();
+  await expectScores(page, SAMPLE_SCORES.overall, SAMPLE_SCORES.areas);
 });
 
 test("how it was built is linked and shows the poster", async ({ page }) => {
@@ -91,13 +265,70 @@ test("results empty state", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No completed assessment yet" })).toBeVisible();
 });
 
-test("keyboard can move through the first assessment step", async ({ page }) => {
+test("skip to content keeps the results fragment", async ({ page }) => {
+  await page.goto(sampleResultsPath());
+  await expect(page.getByRole("heading", { name: "2.4 / 5" })).toBeVisible();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await visibleFocus(page);
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/results#v=1/);
+  await expect(page.getByRole("heading", { name: "2.4 / 5" })).toBeVisible();
+  await expect(page.locator("#main")).toBeFocused();
+});
+
+test("keyboard can complete the full assessment with visible focus", async ({ page }) => {
   await page.goto("/assess");
   await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  await page.keyboard.press("Tab");
-  const focused = page.locator(":focus");
-  await expect(focused).toBeVisible();
+  await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+  await visibleFocus(page);
+
+  for (let step = 0; step < 6; step += 1) {
+    const groups = page.locator("fieldset.question");
+    const count = await groups.count();
+    for (let index = 0; index < count; index += 1) {
+      const radio = groups.nth(index).locator('input[value="3"]');
+      await radio.focus();
+      await visibleFocus(page);
+      await page.keyboard.press("Space");
+      await expect(radio).toBeChecked();
+    }
+    const next = page.getByRole("button", { name: step === 5 ? "See results" : "Next" });
+    await next.focus();
+    await visibleFocus(page);
+    await page.keyboard.press("Enter");
+  }
+
+  await expect(page.getByRole("heading", { name: "3.0 / 5" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Edit answers" })).toBeVisible();
+});
+
+test("tap targets on every page are at least 44 by 44 pixels", async ({ page }) => {
+  const paths = [
+    "/",
+    "/assess",
+    "/results",
+    sampleResultsPath(),
+    `/roadmap${sampleResultsPath().slice("/results".length)}`,
+    "/how-it-was-built",
+  ];
+  for (const path of paths) {
+    await page.goto(path);
+    await expectTapTargets(page);
+  }
+});
+
+test("all-low and all-high roadmaps", async ({ page }, testInfo) => {
+  await page.goto("/results#v=1&a=111111111111111111&t=20&s=0");
+  await page.getByRole("link", { name: "See 30/60/90-day roadmap" }).click();
+  await expect(page.getByRole("heading", { name: "30/60/90-day roadmap" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Quick wins" })).toBeVisible();
+  await saveShot(page, `${testInfo.project.name}_roadmap_all_low`);
+
+  await page.goto("/results#v=1&a=555555555555555555&t=20&s=0");
+  await page.getByRole("link", { name: "See 30/60/90-day roadmap" }).click();
+  await expect(page.getByText(/Every area is already AI-native|maintenance|Keep the measurement cadence/i).first()).toBeVisible();
+  await saveShot(page, `${testInfo.project.name}_roadmap_all_high`);
 });
 
 test("accessibility scan has no serious or critical issues on key pages", async ({

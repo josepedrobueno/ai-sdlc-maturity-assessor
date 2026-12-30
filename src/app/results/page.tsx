@@ -22,6 +22,7 @@ export default function ResultsPage() {
     isSample,
     resetAssessment,
     editSharedCopy,
+    setStep,
     local,
   } = useAppState();
 
@@ -162,7 +163,11 @@ export default function ResultsPage() {
             Edit a copy
           </button>
         ) : (
-          <Link className="button secondary" href="/assess">
+          <Link
+            className="button secondary"
+            href="/assess"
+            onClick={() => setStep(0)}
+          >
             Edit answers
           </Link>
         )}

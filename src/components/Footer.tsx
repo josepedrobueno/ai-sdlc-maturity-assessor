@@ -9,7 +9,9 @@ export function Footer() {
           fixed rules, not a live model.
         </p>
         <p className="footer">
-          <Link href="/how-it-was-built">How it was built</Link>
+          <Link className="footer-link" href="/how-it-was-built">
+            How it was built
+          </Link>
         </p>
       </div>
     </footer>

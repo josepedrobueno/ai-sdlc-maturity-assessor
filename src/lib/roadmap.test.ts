@@ -59,11 +59,35 @@ describe("roadmap rules", () => {
   });
 
   it("breaks remaining ties by impact, effort, then fixed order", () => {
+    const tiedAreas = answersFromList([
+      2, 2, 2, 2, 2, 2, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+    ]);
+    const tied = buildRoadmap(tiedAreas);
+    const codingIndex = tied.actions.findIndex(
+      (action) => action.areaId === "coding-assistants",
+    );
+    const reviewIndex = tied.actions.findIndex(
+      (action) => action.areaId === "review-testing",
+    );
+    expect(codingIndex).toBeGreaterThanOrEqual(0);
+    expect(reviewIndex).toBeGreaterThanOrEqual(0);
+    expect(codingIndex).toBeLessThan(reviewIndex);
+
     const roadmap = buildRoadmap(fill(2));
-    const ids = roadmap.actions.map((action) => action.id);
-    expect(ids).toEqual([...ids]);
-    const again = buildRoadmap(fill(2)).actions.map((action) => action.id);
-    expect(again).toEqual(ids);
+    expect(roadmap.actions.map((action) => action.id)).toEqual([
+      "gov-approved-tools",
+      "ca-team-default",
+      "ca-context-pack",
+      "rt-verify-checklist",
+      "mt-baseline",
+      "et-starter-training",
+      "aw-oversight",
+      "gov-security-gate",
+      "ca-full-path",
+    ]);
+    expect(buildRoadmap(fill(2)).actions.map((action) => action.id)).toEqual(
+      roadmap.actions.map((action) => action.id),
+    );
   });
 
   it("produces sensible roadmaps for all-low, all-high, and mixed assessments", () => {

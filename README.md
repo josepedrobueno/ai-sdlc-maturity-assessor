@@ -43,7 +43,7 @@ Open [http://localhost:3000](http://localhost:3000).
 - Pure functions for scoring, roadmap, ROI, and URL encoding
 - Inline SVG radar chart
 - Browser storage for in-progress answers
-- Versioned URL fragment for shared results, for example `/results#v=1&a=443332212221233332&t=36&s=1`
+- Versioned URL fragment for shared results, for example `/results#v=1&a=443332212221223332&t=36&s=1`
 
 ## Scoring rules
 

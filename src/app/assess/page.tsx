@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useAppState } from "@/components/AppState";
 import { SCALE_OPTIONS } from "@/lib/levels";
 import { AREAS, QUESTIONS, questionsForArea } from "@/lib/questions";
-import { encodeSharedState } from "@/lib/url-state";
 import type { ScoreValue } from "@/lib/types";
 
 export default function AssessPage() {
@@ -54,20 +53,7 @@ export default function AssessPage() {
       setError("Answer all 18 questions before viewing results.");
       return;
     }
-    const answers = QUESTIONS.reduce(
-      (record, question) => {
-        record[question.id] = local.answers[question.id] as ScoreValue;
-        return record;
-      },
-      {} as Record<string, ScoreValue>,
-    );
-    const hash = encodeSharedState({
-      version: 1,
-      answers,
-      teamSize: local.teamSize,
-      sample: false,
-    });
-    router.push(`/results#${hash}`);
+    router.push("/results");
   };
 
   return (

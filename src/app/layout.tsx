@@ -3,6 +3,7 @@ import localFont from "next/font/local";
 import { AppStateProvider } from "@/components/AppState";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { SkipLink } from "@/components/SkipLink";
 import "./globals.css";
 
 const inter = localFont({
@@ -37,9 +38,7 @@ export default function RootLayout({
     <html lang="en" className={inter.variable}>
       <body className={inter.className}>
         <AppStateProvider>
-          <a className="skip-link" href="#main">
-            Skip to content
-          </a>
+          <SkipLink />
           <Header />
           <main id="main" className="page">
             {children}
