@@ -71,11 +71,12 @@ export default function EnterprisePage() {
 
       <section className="stack" aria-labelledby="pieces-heading">
         <h2 id="pieces-heading">What each piece does</h2>
-        <div className="card-grid two">
+        <div className="card-grid enterprise-cards">
           {PIECES.map((piece) => (
             <article className="card enterprise-card" key={piece.title}>
               <h3>
-                {piece.number} {piece.title}
+                <span className="enterprise-badge">{piece.number}</span>{" "}
+                {piece.title}
               </h3>
               <p>{piece.text}</p>
               {piece.example ? <p>{piece.example}</p> : null}
@@ -94,7 +95,7 @@ export default function EnterprisePage() {
       </section>
 
       <p>
-        <Link className="footer-link" href="/how-it-was-built">
+        <Link className="footer-link enterprise-back" href="/how-it-was-built">
           ← Back to How it was built
         </Link>
       </p>

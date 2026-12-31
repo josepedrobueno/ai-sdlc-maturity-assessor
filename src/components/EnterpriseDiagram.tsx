@@ -38,7 +38,8 @@ function FlowBox({
   const startY = y + height / 2 - ((block - 1) * 18) / 2 + 5;
   return (
     <g>
-      <rect x={x} y={y} width={width} height={height} fill="#FFFFFF" stroke="#0F1B2D" strokeWidth="2" />
+      <rect x={x} y={y} width={width} height={height} fill="#FFFFFF" stroke="#0F1B2D" strokeWidth="1.5" />
+      <rect x={x} y={y} width={width} height="3" fill="#F5B700" />
       {lines.map((line, index) => (
         <text
           key={line}
@@ -63,6 +64,30 @@ function FlowBox({
           {detail}
         </text>
       ) : null}
+    </g>
+  );
+}
+
+function SupportBus({
+  appX,
+  appBottom,
+  busY,
+  drops,
+}: {
+  appX: number;
+  appBottom: number;
+  busY: number;
+  drops: { x: number; y: number }[];
+}) {
+  const left = Math.min(...drops.map((drop) => drop.x));
+  const right = Math.max(...drops.map((drop) => drop.x));
+  return (
+    <g fill="none" stroke="#6B7280" strokeWidth="2" strokeDasharray="6 5">
+      <line x1={appX} y1={appBottom} x2={appX} y2={busY} />
+      <line x1={left} y1={busY} x2={right} y2={busY} />
+      {drops.map((drop) => (
+        <line key={drop.x} x1={drop.x} y1={busY} x2={drop.x} y2={drop.y} />
+      ))}
     </g>
   );
 }
@@ -150,19 +175,14 @@ export function EnterpriseDiagram() {
             ) : null}
           </g>
         ))}
+        <SupportBus
+          appX={app.x + app.width / 2}
+          appBottom={app.y + app.height}
+          busY={188}
+          drops={supportWide.map((box) => ({ x: box.x + box.width / 2, y: box.y }))}
+        />
         {supportWide.map((box) => (
-          <g key={box.title}>
-            <line
-              x1={app.x + app.width / 2}
-              y1={app.y + app.height}
-              x2={box.x + box.width / 2}
-              y2={box.y}
-              stroke="#6B7280"
-              strokeWidth="2"
-              strokeDasharray="6 5"
-            />
-            <FlowBox {...box} />
-          </g>
+          <FlowBox key={box.title} {...box} />
         ))}
       </svg>
 
@@ -187,21 +207,27 @@ export function EnterpriseDiagram() {
             ) : null}
           </g>
         ))}
-        {supportNarrow.map((box) => {
-          const joinY = box.y + box.height / 2;
-          return (
-            <g key={box.title}>
-              <polyline
-                points={`${narrowApp.x},${narrowApp.y + narrowApp.height / 2} 16,${narrowApp.y + narrowApp.height / 2} 16,${joinY} ${box.x},${joinY}`}
-                fill="none"
-                stroke="#6B7280"
-                strokeWidth="2"
-                strokeDasharray="6 5"
-              />
-              <FlowBox {...box} />
-            </g>
-          );
-        })}
+        <polyline
+          points={`${narrowApp.x},${narrowApp.y + narrowApp.height / 2} 16,${narrowApp.y + narrowApp.height / 2} 16,${supportNarrow[0].y - 18} ${supportNarrow[0].x + supportNarrow[0].width / 2},${supportNarrow[0].y - 18}`}
+          fill="none"
+          stroke="#6B7280"
+          strokeWidth="2"
+          strokeDasharray="6 5"
+        />
+        {supportNarrow.map((box, index) => (
+          <g key={box.title}>
+            <line
+              x1={box.x + box.width / 2}
+              y1={index === 0 ? box.y - 18 : supportNarrow[index - 1].y + supportNarrow[index - 1].height}
+              x2={box.x + box.width / 2}
+              y2={box.y}
+              stroke="#6B7280"
+              strokeWidth="2"
+              strokeDasharray="6 5"
+            />
+            <FlowBox {...box} />
+          </g>
+        ))}
       </svg>
 
       <figcaption className="muted">
