@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAppState } from "@/components/AppState";
 import { LEVEL_NAMES } from "@/lib/levels";
@@ -17,7 +17,9 @@ export default function AssessPage() {
     completeAssessment,
     resetAssessment,
   } = useAppState();
-  const [error, setError] = useState<string | null>(null);
+  const [showValidation, setShowValidation] = useState(false);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef<number | null>(null);
 
   const step = local.step;
   const area = AREAS[step];
@@ -31,26 +33,47 @@ export default function AssessPage() {
     [local.answers, questions],
   );
 
+  useEffect(() => {
+    if (!ready) {
+      return;
+    }
+    if (previousStep.current === null) {
+      previousStep.current = step;
+      return;
+    }
+    if (previousStep.current === step) {
+      return;
+    }
+    previousStep.current = step;
+    window.scrollTo(0, 0);
+    headingRef.current?.focus();
+  }, [ready, step]);
+
+  const error =
+    showValidation && missing.length > 0
+      ? `Answer every question in this step before continuing. Still open: ${missing
+          .map((question) => question.prompt)
+          .join(" ")}`
+      : showValidation && step === AREAS.length - 1 && answeredCount < QUESTIONS.length
+        ? "Answer all 18 questions before viewing results."
+        : null;
+
   if (!ready) {
     return <p>Loading assessment…</p>;
   }
 
   const goNext = () => {
     if (missing.length > 0) {
-      setError(
-        `Answer every question in this step before continuing. Still open: ${missing
-          .map((question) => question.prompt)
-          .join(" ")}`,
-      );
+      setShowValidation(true);
       return;
     }
-    setError(null);
+    setShowValidation(false);
     if (step < AREAS.length - 1) {
       setStep(step + 1);
       return;
     }
     if (!completeAssessment()) {
-      setError("Answer all 18 questions before viewing results.");
+      setShowValidation(true);
       return;
     }
     router.push("/results");
@@ -61,7 +84,9 @@ export default function AssessPage() {
       <p className="kicker">
         Step {step + 1} of {AREAS.length}
       </p>
-      <h1>{area.name}</h1>
+      <h1 ref={headingRef} tabIndex={-1}>
+        {area.name}
+      </h1>
       <p className="muted">{area.summary}</p>
       <div className="progress" aria-live="polite">
         <p>
@@ -125,7 +150,7 @@ export default function AssessPage() {
           className="button secondary"
           type="button"
           onClick={() => {
-            setError(null);
+            setShowValidation(false);
             setStep(Math.max(0, step - 1));
           }}
           disabled={step === 0}
@@ -140,7 +165,7 @@ export default function AssessPage() {
           type="button"
           onClick={() => {
             resetAssessment();
-            setError(null);
+            setShowValidation(false);
           }}
         >
           Reset

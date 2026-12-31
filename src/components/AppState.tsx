@@ -96,9 +96,25 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
     syncHash();
     window.addEventListener("hashchange", syncHash);
     window.addEventListener("popstate", syncHash);
+
+    // Next.js client navigation can change only the hash through history.pushState,
+    // which does not fire hashchange. Re-read the fragment after those updates.
+    const originalPush = history.pushState.bind(history);
+    const originalReplace = history.replaceState.bind(history);
+    history.pushState = (...args) => {
+      originalPush(...args);
+      syncHash();
+    };
+    history.replaceState = (...args) => {
+      originalReplace(...args);
+      syncHash();
+    };
+
     return () => {
       window.removeEventListener("hashchange", syncHash);
       window.removeEventListener("popstate", syncHash);
+      history.pushState = originalPush;
+      history.replaceState = originalReplace;
     };
   }, [pathname]);
 

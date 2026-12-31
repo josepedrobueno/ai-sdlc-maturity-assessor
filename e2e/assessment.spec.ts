@@ -290,6 +290,61 @@ test("results empty state", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "No completed assessment yet" })).toBeVisible();
 });
 
+test("sample link clears the invalid-link error without a refresh", async ({ page }) => {
+  for (const path of ["/results#garbage", "/roadmap#garbage"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { name: "This results link cannot be opened" })).toBeVisible();
+    await page.getByRole("link", { name: "See sample results" }).click();
+    await expect(page.getByText("Fictional sample · Northbridge Retail")).toBeVisible();
+    await expect(page.getByRole("heading", { name: "2.4 / 5" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This results link cannot be opened" })).toHaveCount(0);
+    await expect(page).toHaveURL(/#v=1&a=443332212221223332/);
+  }
+});
+
+test("changing assessment step scrolls to the top and focuses the step heading", async ({
+  page,
+}) => {
+  await page.goto("/assess");
+  await answerCurrentStep(page, "3");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await page.getByRole("button", { name: "Next" }).click();
+  const heading = page.getByRole("heading", { name: "AI code review & testing" });
+  await expect(heading).toBeVisible();
+  await expect(heading).toBeFocused();
+  const top = await heading.evaluate((element) => element.getBoundingClientRect().top);
+  expect(top).toBeGreaterThanOrEqual(0);
+  expect(top).toBeLessThan(180);
+  expect(await page.evaluate(() => window.scrollY)).toBeLessThan(40);
+});
+
+test("validation message clears once every question in the step is answered", async ({
+  page,
+}) => {
+  await page.goto("/assess");
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.locator("p.alert")).toContainText("Answer every question");
+  await answerCurrentStep(page, "2");
+  await expect(page.locator("p.alert")).toHaveCount(0);
+});
+
+test("header stays at the top while the page scrolls", async ({ page }) => {
+  await page.goto("/assess");
+  await expect(page.getByRole("heading", { name: "AI coding assistants" })).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 700));
+  await expect.poll(async () => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+  const headerTop = await page.locator(".site-header").evaluate((element) => element.getBoundingClientRect().top);
+  expect(headerTop).toBeGreaterThanOrEqual(0);
+  expect(headerTop).toBeLessThanOrEqual(1);
+});
+
+test("unknown pages offer a way back home", async ({ page }) => {
+  await page.goto("/this-page-does-not-exist");
+  await expect(page.getByRole("heading", { name: "Page not found" })).toBeVisible();
+  await page.getByRole("link", { name: "Back to home" }).click();
+  await expect(page.getByRole("heading", { name: "AI-SDLC Maturity Assessor" })).toBeVisible();
+});
+
 test("malformed fragments show the invalid-link error", async ({ page }) => {
   for (const path of ["/results#garbage", "/results#a=123", "/roadmap#garbage", "/roadmap#a=123"]) {
     await page.goto(path);

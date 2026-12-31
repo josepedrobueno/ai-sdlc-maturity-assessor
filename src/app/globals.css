@@ -31,7 +31,7 @@ html {
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -110,7 +110,8 @@ button:focus-visible,
 input:focus-visible,
 summary:focus-visible,
 select:focus-visible,
-textarea:focus-visible {
+textarea:focus-visible,
+h1:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
@@ -297,8 +298,17 @@ textarea:focus-visible {
 .question {
   display: grid;
   gap: 0.75rem;
-  padding: 1rem 0;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 1rem 0 0;
+  border: 0;
   border-top: 1px solid var(--line);
+}
+
+.question legend {
+  display: block;
+  width: 100%;
+  padding: 0.85rem 0 0;
 }
 
 .scale {
