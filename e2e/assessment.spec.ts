@@ -94,6 +94,40 @@ async function expectTapTargets(page: Page) {
   expect(failures, failures.join("\n")).toEqual([]);
 }
 
+test("every route exposes absolute Open Graph and Twitter preview tags", async ({
+  page,
+  request,
+}) => {
+  const routes = ["/", "/assess", "/results", "/roadmap", "/how-it-was-built"];
+  for (const route of routes) {
+    await page.goto(route);
+    const expectedUrl =
+      route === "/"
+        ? "https://ai-sdlc-maturity-assessor.vercel.app"
+        : `https://ai-sdlc-maturity-assessor.vercel.app${route}`;
+    await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/);
+    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /.+/);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      "https://ai-sdlc-maturity-assessor.vercel.app/og.png",
+    );
+    await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", expectedUrl);
+    await expect(page.locator('meta[property="og:type"]')).toHaveAttribute("content", "website");
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      "content",
+      "summary_large_image",
+    );
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
+      "content",
+      "https://ai-sdlc-maturity-assessor.vercel.app/og.png",
+    );
+  }
+
+  const image = await request.get("/og.png");
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"] ?? "").toContain("image/png");
+});
+
 test("landing page shows the main actions above the fold", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "AI-SDLC Maturity Assessor" })).toBeVisible();

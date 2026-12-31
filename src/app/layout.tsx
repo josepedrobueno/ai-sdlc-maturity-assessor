@@ -4,6 +4,7 @@ import { AppStateProvider } from "@/components/AppState";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { SkipLink } from "@/components/SkipLink";
+import { pageMetadata, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site";
 import "./globals.css";
 
 const inter = localFont({
@@ -23,11 +24,11 @@ const inter = localFont({
   variable: "--font-inter",
 });
 
-export const metadata: Metadata = {
-  title: "AI-SDLC Maturity Assessor",
-  description:
-    "Score a fictional engineering team's AI adoption and get a 30/60/90-day roadmap.",
-};
+export const metadata: Metadata = pageMetadata({
+  title: SITE_NAME,
+  description: SITE_DESCRIPTION,
+  path: "/",
+});
 
 export default function RootLayout({
   children,
