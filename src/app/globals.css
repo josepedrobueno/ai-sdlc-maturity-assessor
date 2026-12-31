@@ -501,6 +501,24 @@ details.panel summary {
   border: 1px solid var(--line);
 }
 
+.enterprise-diagram-wide {
+  display: none;
+}
+
+.enterprise-diagram-narrow {
+  display: block;
+}
+
+@media (min-width: 800px) {
+  .enterprise-diagram-wide {
+    display: block;
+  }
+
+  .enterprise-diagram-narrow {
+    display: none;
+  }
+}
+
 .video-slot {
   display: grid;
   gap: 0.75rem;

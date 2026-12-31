@@ -1,4 +1,32 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+const ENTERPRISE_URL = "https://ai-sdlc-maturity-assessor.vercel.app/enterprise";
+const OG_IMAGE = "https://ai-sdlc-maturity-assessor.vercel.app/og.png";
+
+export const metadata: Metadata = {
+  title: "Enterprise version · AI-SDLC Maturity Assessor",
+  description:
+    "How this lightweight maturity assessment demo would run for a larger organization, with sign-in, approvals, saved records, and logging.",
+  alternates: {
+    canonical: ENTERPRISE_URL,
+  },
+  openGraph: {
+    title: "Enterprise version · AI-SDLC Maturity Assessor",
+    description:
+      "How this lightweight maturity assessment demo would run for a larger organization, with sign-in, approvals, saved records, and logging.",
+    url: ENTERPRISE_URL,
+    type: "website",
+    images: [OG_IMAGE],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Enterprise version · AI-SDLC Maturity Assessor",
+    description:
+      "How this lightweight maturity assessment demo would run for a larger organization, with sign-in, approvals, saved records, and logging.",
+    images: [OG_IMAGE],
+  },
+};
 
 const PIECES = [
   {
@@ -30,7 +58,7 @@ const PIECES = [
 const GOVERNANCE = [
   "Keep assessment records only as long as the retention rule allows.",
   "Review who has access on a regular schedule.",
-  "Require a human approval before a roadmap change is treated as final.",
+  "Require human approval before a roadmap change is treated as final.",
 ];
 
 export default function EnterprisePage() {
@@ -49,6 +77,7 @@ export default function EnterprisePage() {
 
       <figure className="enterprise-figure">
         <svg
+          className="enterprise-diagram-wide"
           viewBox="0 0 720 420"
           role="img"
           aria-labelledby="enterprise-diagram-title enterprise-diagram-desc"
@@ -138,15 +167,112 @@ export default function EnterprisePage() {
             Application Insights
           </text>
 
-          <line x1="471" y1="88" x2="471" y2="150" stroke="#6B7280" strokeWidth="2" />
-          <line x1="136" y1="150" x2="136" y2="120" stroke="#6B7280" strokeWidth="2" />
-          <line x1="136" y1="120" x2="471" y2="120" stroke="#6B7280" strokeWidth="2" />
+          <line x1="471" y1="88" x2="471" y2="120" stroke="#6B7280" strokeWidth="2" />
+          <line x1="136" y1="120" x2="584" y2="120" stroke="#6B7280" strokeWidth="2" />
+          <line x1="136" y1="120" x2="136" y2="150" stroke="#6B7280" strokeWidth="2" />
           <line x1="360" y1="120" x2="360" y2="150" stroke="#6B7280" strokeWidth="2" />
           <line x1="584" y1="120" x2="584" y2="150" stroke="#6B7280" strokeWidth="2" />
-          <line x1="246" y1="220" x2="246" y2="270" stroke="#6B7280" strokeWidth="2" />
-          <line x1="474" y1="220" x2="474" y2="270" stroke="#6B7280" strokeWidth="2" />
-          <line x1="360" y1="245" x2="246" y2="245" stroke="#6B7280" strokeWidth="2" />
           <line x1="360" y1="220" x2="360" y2="245" stroke="#6B7280" strokeWidth="2" />
+          <line x1="360" y1="245" x2="246" y2="245" stroke="#6B7280" strokeWidth="2" />
+          <line x1="246" y1="245" x2="246" y2="270" stroke="#6B7280" strokeWidth="2" />
+          <line x1="584" y1="220" x2="584" y2="245" stroke="#6B7280" strokeWidth="2" />
+          <line x1="584" y1="245" x2="474" y2="245" stroke="#6B7280" strokeWidth="2" />
+          <line x1="474" y1="245" x2="474" y2="270" stroke="#6B7280" strokeWidth="2" />
+        </svg>
+        <svg
+          className="enterprise-diagram-narrow"
+          viewBox="0 0 320 980"
+          role="img"
+          aria-labelledby="enterprise-diagram-title-narrow enterprise-diagram-desc-narrow"
+        >
+          <title id="enterprise-diagram-title-narrow">
+            Generic enterprise flow for the maturity assessor
+          </title>
+          <desc id="enterprise-diagram-desc-narrow">
+            A person signs in, the app checks roles, saved records and secrets
+            stay in managed services, optional AI drafts a suggestion, and a
+            person approves the result. Logging sits beside the flow.
+          </desc>
+          <rect x="40" y="16" width="240" height="64" fill="#FFFFFF" stroke="#0F1B2D" strokeWidth="2" />
+          <text x="160" y="44" textAnchor="middle" fill="#0F1B2D" fontSize="18" fontWeight="700">
+            Person
+          </text>
+          <text x="160" y="66" textAnchor="middle" fill="#5D6574" fontSize="15">
+            Signs in
+          </text>
+          <line x1="160" y1="80" x2="160" y2="108" stroke="#0F1B2D" strokeWidth="2" />
+
+          <rect x="40" y="108" width="240" height="64" fill="#FFFFFF" stroke="#0F1B2D" strokeWidth="2" />
+          <text x="160" y="136" textAnchor="middle" fill="#0F1B2D" fontSize="18" fontWeight="700">
+            Entra ID
+          </text>
+          <text x="160" y="158" textAnchor="middle" fill="#5D6574" fontSize="15">
+            Roles
+          </text>
+          <line x1="160" y1="172" x2="160" y2="200" stroke="#0F1B2D" strokeWidth="2" />
+
+          <rect x="40" y="200" width="240" height="64" fill="#FFFFFF" stroke="#0F1B2D" strokeWidth="2" />
+          <text x="160" y="228" textAnchor="middle" fill="#0F1B2D" fontSize="18" fontWeight="700">
+            App
+          </text>
+          <text x="160" y="250" textAnchor="middle" fill="#5D6574" fontSize="15">
+            Assessment
+          </text>
+          <line x1="160" y1="264" x2="160" y2="292" stroke="#0F1B2D" strokeWidth="2" />
+          <rect x="156" y="274" width="8" height="8" fill="#F5B700" />
+
+          <rect x="40" y="292" width="240" height="64" fill="#0F1B2D" stroke="#0F1B2D" strokeWidth="2" />
+          <text x="160" y="320" textAnchor="middle" fill="#F7F5F0" fontSize="18" fontWeight="700">
+            Approval
+          </text>
+          <text x="160" y="342" textAnchor="middle" fill="#F7F5F0" fontSize="15">
+            Human gate
+          </text>
+          <line x1="160" y1="356" x2="160" y2="392" stroke="#6B7280" strokeWidth="2" />
+
+          <rect x="40" y="392" width="240" height="72" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="160" y="422" textAnchor="middle" fill="#0F1B2D" fontSize="18" fontWeight="700">
+            Managed Identity
+          </text>
+          <text x="160" y="446" textAnchor="middle" fill="#5D6574" fontSize="15">
+            Key Vault secrets
+          </text>
+          <line x1="160" y1="464" x2="160" y2="492" stroke="#6B7280" strokeWidth="2" />
+
+          <rect x="40" y="492" width="240" height="72" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="160" y="522" textAnchor="middle" fill="#0F1B2D" fontSize="18" fontWeight="700">
+            Logic Apps
+          </text>
+          <text x="160" y="546" textAnchor="middle" fill="#5D6574" fontSize="15">
+            or Functions
+          </text>
+          <line x1="160" y1="564" x2="160" y2="592" stroke="#6B7280" strokeWidth="2" />
+
+          <rect x="40" y="592" width="240" height="72" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="160" y="622" textAnchor="middle" fill="#0F1B2D" fontSize="18" fontWeight="700">
+            Azure OpenAI
+          </text>
+          <text x="160" y="646" textAnchor="middle" fill="#5D6574" fontSize="15">
+            or Foundry
+          </text>
+          <line x1="160" y1="664" x2="160" y2="692" stroke="#6B7280" strokeWidth="2" />
+
+          <rect x="40" y="692" width="240" height="72" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="160" y="722" textAnchor="middle" fill="#0F1B2D" fontSize="18" fontWeight="700">
+            Azure SQL
+          </text>
+          <text x="160" y="746" textAnchor="middle" fill="#5D6574" fontSize="15">
+            or Postgres, with audit
+          </text>
+          <line x1="160" y1="764" x2="160" y2="792" stroke="#6B7280" strokeWidth="2" />
+
+          <rect x="40" y="792" width="240" height="72" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="160" y="822" textAnchor="middle" fill="#0F1B2D" fontSize="18" fontWeight="700">
+            Monitor
+          </text>
+          <text x="160" y="846" textAnchor="middle" fill="#5D6574" fontSize="15">
+            Application Insights
+          </text>
         </svg>
         <figcaption className="muted">
           A person signs in, the app uses managed services, and a person

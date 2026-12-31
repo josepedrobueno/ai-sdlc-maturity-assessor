@@ -310,7 +310,22 @@ test("enterprise page is linked from the nav and How it was built", async ({ pag
   await expect(page.getByRole("img", { name: /Generic enterprise flow/ })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Sign-in and roles" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Governance notes" })).toBeVisible();
-  await expect(page.locator("body")).not.toContainText("Microsoft");
+  await expect(page.getByText("Require human approval before a roadmap change is treated as final.")).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/microsoft/i);
+  await expect(page).toHaveTitle("Enterprise version · AI-SDLC Maturity Assessor");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://ai-sdlc-maturity-assessor.vercel.app/enterprise",
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    "https://ai-sdlc-maturity-assessor.vercel.app/enterprise",
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://ai-sdlc-maturity-assessor.vercel.app/og.png",
+  );
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
 
   await page.goto("/how-it-was-built");
   await page.getByRole("link", { name: "See the enterprise reference page" }).click();
