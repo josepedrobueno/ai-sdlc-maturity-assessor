@@ -1,0 +1,185 @@
+import Link from "next/link";
+
+const PIECES = [
+  {
+    title: "Sign-in and roles",
+    text: "People sign in with Entra ID. A role decides who can view results, edit a roadmap, or approve a change.",
+  },
+  {
+    title: "No stored passwords",
+    text: "The app uses Managed Identity to reach other services. Secrets stay in Key Vault, not in the code.",
+  },
+  {
+    title: "Reminders and approvals",
+    text: "Logic Apps or Functions send reminders and wait for a person to approve the next step.",
+  },
+  {
+    title: "AI where it helps",
+    text: "Azure OpenAI or Foundry can draft suggestions. A person still reviews anything that affects a team.",
+  },
+  {
+    title: "Saved records and audit trail",
+    text: "Azure SQL or Postgres keeps assessments over time, with a record of who changed what.",
+  },
+  {
+    title: "Logging",
+    text: "Monitor and Application Insights show errors and usage so support can see what happened.",
+  },
+];
+
+const GOVERNANCE = [
+  "Keep assessment records only as long as the retention rule allows.",
+  "Review who has access on a regular schedule.",
+  "Require a human approval before a roadmap change is treated as final.",
+];
+
+export default function EnterprisePage() {
+  return (
+    <div className="stack">
+      <p className="kicker">Reference architecture</p>
+      <h1>Enterprise version</h1>
+      <p className="lede">
+        This demo is intentionally lightweight. Here&apos;s how it would run in
+        an enterprise.
+      </p>
+      <p className="muted">
+        This is a generic Azure reference picture for a fictional company. It is
+        not a live system, and it does not use real company data.
+      </p>
+
+      <figure className="enterprise-figure">
+        <svg
+          viewBox="0 0 720 420"
+          role="img"
+          aria-labelledby="enterprise-diagram-title enterprise-diagram-desc"
+        >
+          <title id="enterprise-diagram-title">
+            Generic enterprise flow for the maturity assessor
+          </title>
+          <desc id="enterprise-diagram-desc">
+            A person signs in, the app checks roles, saved records and secrets
+            stay in managed services, optional AI drafts a suggestion, and a
+            person approves the result. Logging sits beside the flow.
+          </desc>
+          <rect x="16" y="24" width="150" height="64" fill="#FFFFFF" stroke="#0F1B2D" strokeWidth="2" />
+          <text x="91" y="52" textAnchor="middle" fill="#0F1B2D" fontSize="14" fontWeight="700">
+            Person
+          </text>
+          <text x="91" y="72" textAnchor="middle" fill="#5D6574" fontSize="12">
+            Signs in
+          </text>
+
+          <rect x="206" y="24" width="150" height="64" fill="#FFFFFF" stroke="#0F1B2D" strokeWidth="2" />
+          <text x="281" y="52" textAnchor="middle" fill="#0F1B2D" fontSize="14" fontWeight="700">
+            Entra ID
+          </text>
+          <text x="281" y="72" textAnchor="middle" fill="#5D6574" fontSize="12">
+            Roles
+          </text>
+
+          <rect x="396" y="24" width="150" height="64" fill="#FFFFFF" stroke="#0F1B2D" strokeWidth="2" />
+          <text x="471" y="52" textAnchor="middle" fill="#0F1B2D" fontSize="14" fontWeight="700">
+            App
+          </text>
+          <text x="471" y="72" textAnchor="middle" fill="#5D6574" fontSize="12">
+            Assessment
+          </text>
+
+          <rect x="556" y="24" width="148" height="64" fill="#0F1B2D" stroke="#0F1B2D" strokeWidth="2" />
+          <text x="630" y="52" textAnchor="middle" fill="#F7F5F0" fontSize="14" fontWeight="700">
+            Approval
+          </text>
+          <text x="630" y="72" textAnchor="middle" fill="#F7F5F0" fontSize="12">
+            Human gate
+          </text>
+
+          <line x1="166" y1="56" x2="206" y2="56" stroke="#0F1B2D" strokeWidth="2" />
+          <line x1="356" y1="56" x2="396" y2="56" stroke="#0F1B2D" strokeWidth="2" />
+          <line x1="546" y1="56" x2="556" y2="56" stroke="#0F1B2D" strokeWidth="2" />
+          <rect x="548" y="52" width="8" height="8" fill="#F5B700" />
+
+          <rect x="36" y="150" width="200" height="70" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="136" y="180" textAnchor="middle" fill="#0F1B2D" fontSize="14" fontWeight="700">
+            Managed Identity
+          </text>
+          <text x="136" y="200" textAnchor="middle" fill="#5D6574" fontSize="12">
+            Key Vault secrets
+          </text>
+
+          <rect x="260" y="150" width="200" height="70" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="360" y="180" textAnchor="middle" fill="#0F1B2D" fontSize="14" fontWeight="700">
+            Logic Apps
+          </text>
+          <text x="360" y="200" textAnchor="middle" fill="#5D6574" fontSize="12">
+            or Functions
+          </text>
+
+          <rect x="484" y="150" width="200" height="70" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="584" y="180" textAnchor="middle" fill="#0F1B2D" fontSize="14" fontWeight="700">
+            Azure OpenAI
+          </text>
+          <text x="584" y="200" textAnchor="middle" fill="#5D6574" fontSize="12">
+            or Foundry
+          </text>
+
+          <rect x="146" y="270" width="200" height="70" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="246" y="300" textAnchor="middle" fill="#0F1B2D" fontSize="14" fontWeight="700">
+            Azure SQL
+          </text>
+          <text x="246" y="320" textAnchor="middle" fill="#5D6574" fontSize="12">
+            or Postgres, with audit
+          </text>
+
+          <rect x="374" y="270" width="200" height="70" fill="#FFFFFF" stroke="#6B7280" strokeWidth="2" />
+          <text x="474" y="300" textAnchor="middle" fill="#0F1B2D" fontSize="14" fontWeight="700">
+            Monitor
+          </text>
+          <text x="474" y="320" textAnchor="middle" fill="#5D6574" fontSize="12">
+            Application Insights
+          </text>
+
+          <line x1="471" y1="88" x2="471" y2="150" stroke="#6B7280" strokeWidth="2" />
+          <line x1="136" y1="150" x2="136" y2="120" stroke="#6B7280" strokeWidth="2" />
+          <line x1="136" y1="120" x2="471" y2="120" stroke="#6B7280" strokeWidth="2" />
+          <line x1="360" y1="120" x2="360" y2="150" stroke="#6B7280" strokeWidth="2" />
+          <line x1="584" y1="120" x2="584" y2="150" stroke="#6B7280" strokeWidth="2" />
+          <line x1="246" y1="220" x2="246" y2="270" stroke="#6B7280" strokeWidth="2" />
+          <line x1="474" y1="220" x2="474" y2="270" stroke="#6B7280" strokeWidth="2" />
+          <line x1="360" y1="245" x2="246" y2="245" stroke="#6B7280" strokeWidth="2" />
+          <line x1="360" y1="220" x2="360" y2="245" stroke="#6B7280" strokeWidth="2" />
+        </svg>
+        <figcaption className="muted">
+          A person signs in, the app uses managed services, and a person
+          approves the result. Logging records what happened.
+        </figcaption>
+      </figure>
+
+      <section className="stack" aria-labelledby="pieces-heading">
+        <h2 id="pieces-heading">What each piece does</h2>
+        <div className="card-grid two">
+          {PIECES.map((piece) => (
+            <article className="card" key={piece.title}>
+              <h3>{piece.title}</h3>
+              <p>{piece.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="stack" aria-labelledby="governance-heading">
+        <h2 id="governance-heading">Governance notes</h2>
+        <ul>
+          {GOVERNANCE.map((note) => (
+            <li key={note}>{note}</li>
+          ))}
+        </ul>
+      </section>
+
+      <p>
+        <Link className="footer-link" href="/how-it-was-built">
+          Back to How it was built
+        </Link>
+      </p>
+    </div>
+  );
+}

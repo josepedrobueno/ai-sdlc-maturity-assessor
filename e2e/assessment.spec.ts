@@ -300,6 +300,24 @@ test("Edit a copy loads the shared answers into the local assessment", async ({ 
   await expectScores(page, SAMPLE_SCORES.overall, SAMPLE_SCORES.areas);
 });
 
+test("enterprise page is linked from the nav and How it was built", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("link", { name: "Enterprise" }).click();
+  await expect(page).toHaveURL(/\/enterprise$/);
+  await expect(
+    page.getByText("This demo is intentionally lightweight. Here's how it would run in an enterprise."),
+  ).toBeVisible();
+  await expect(page.getByRole("img", { name: /Generic enterprise flow/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign-in and roles" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Governance notes" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText("Microsoft");
+
+  await page.goto("/how-it-was-built");
+  await page.getByRole("link", { name: "See the enterprise reference page" }).click();
+  await expect(page).toHaveURL(/\/enterprise$/);
+  await expect(page.getByRole("heading", { name: "Enterprise version" })).toBeVisible();
+});
+
 test("how it was built embeds the whiteboard video", async ({ page, request }) => {
   await page.goto("/");
   await page.getByRole("navigation").getByRole("link", { name: "How it was built" }).click();
@@ -455,7 +473,7 @@ test("keyboard can complete the full assessment with visible focus", async ({ pa
 
 test("pages do not overflow at 375 pixels wide", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  const paths = ["/", "/assess", sampleResultsPath(), "/roadmap", "/how-it-was-built"];
+  const paths = ["/", "/assess", sampleResultsPath(), "/roadmap", "/how-it-was-built", "/enterprise"];
   for (const path of paths) {
     await page.goto(path);
     const overflow = await page.evaluate(
@@ -474,6 +492,7 @@ test("tap targets on every page are at least 44 by 44 pixels", async ({ page }) 
     sampleResultsPath(),
     `/roadmap${sampleResultsPath().slice("/results".length)}`,
     "/how-it-was-built",
+    "/enterprise",
   ];
   for (const path of paths) {
     await page.goto(path);

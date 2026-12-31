@@ -12,6 +12,7 @@ export function Header() {
           <Link href="/how-it-was-built" aria-label="How it was built">
             Built
           </Link>
+          <Link href="/enterprise">Enterprise</Link>
         </nav>
       </div>
     </header>
