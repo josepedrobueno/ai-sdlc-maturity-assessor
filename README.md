@@ -96,11 +96,11 @@ Captions can be added later at `public/video/whiteboard.vtt` by setting `caption
 
 ## Deployment
 
-The app is Vercel-ready as a static Next.js export. Connect this repository to Vercel. Preview deployments are created for branches and pull requests.
+The live demo is at [https://ai-sdlc-maturity-assessor.vercel.app](https://ai-sdlc-maturity-assessor.vercel.app).
 
-A permanent production link, such as the project’s `*.vercel.app` domain, is assigned after the owner play-tests and merges to `main`. Production release is intentionally left until that merge.
+The app is a static Next.js export on Vercel. Preview deployments are created for branches and pull requests.
 
-Production link: pending owner play-test and merge.
+Production link: [https://ai-sdlc-maturity-assessor.vercel.app](https://ai-sdlc-maturity-assessor.vercel.app)
 
 ## Screenshots
 
