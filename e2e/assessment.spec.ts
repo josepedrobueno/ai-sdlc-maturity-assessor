@@ -126,6 +126,10 @@ test("every route exposes absolute Open Graph and Twitter preview tags", async (
   const image = await request.get("/og.png");
   expect(image.status()).toBe(200);
   expect(image.headers()["content-type"] ?? "").toContain("image/png");
+  const png = await image.body();
+  expect(png.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]))).toBe(true);
+  expect(png.readUInt32BE(16)).toBe(1200);
+  expect(png.readUInt32BE(20)).toBe(627);
 });
 
 test("landing page shows the main actions above the fold", async ({ page }) => {
