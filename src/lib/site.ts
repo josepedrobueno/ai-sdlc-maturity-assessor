@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 export const SITE_URL = "https://ai-sdlc-maturity-assessor.vercel.app";
 export const SITE_NAME = "AI-SDLC Maturity Assessor";
 export const SITE_DESCRIPTION =
-  "Score a fictional engineering team's AI adoption and get a 30/60/90-day roadmap.";
+  "Score an engineering team's AI adoption across six areas and get a 30/60/90-day roadmap. A portfolio demo with fictional data.";
 
 const OG_IMAGE = {
   url: `${SITE_URL}/og.png`,

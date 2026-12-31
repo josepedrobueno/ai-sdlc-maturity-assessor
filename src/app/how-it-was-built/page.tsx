@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { WhiteboardVideo } from "@/components/WhiteboardVideo";
 
 const STEPS = [
@@ -46,6 +47,16 @@ export default function HowItWasBuiltPage() {
           ticket, the brand, and the accessibility rules. In this project,
           agents implement and test; a reviewer checks the proof; the owner
           play-tests and is the only one who merges.
+        </p>
+      </section>
+
+      <section className="stack">
+        <h2>Enterprise version</h2>
+        <p>
+          This demo stays small on purpose: no sign-in and no database.{" "}
+          <Link className="footer-link" href="/enterprise">
+            See how it would run in an enterprise.
+          </Link>
         </p>
       </section>
 

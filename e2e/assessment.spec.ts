@@ -98,7 +98,7 @@ test("every route exposes absolute Open Graph and Twitter preview tags", async (
   page,
   request,
 }) => {
-  const routes = ["/", "/assess", "/results", "/roadmap", "/how-it-was-built"];
+  const routes = ["/", "/assess", "/results", "/roadmap", "/how-it-was-built", "/enterprise"];
   for (const route of routes) {
     await page.goto(route);
     const expectedUrl =
@@ -106,7 +106,13 @@ test("every route exposes absolute Open Graph and Twitter preview tags", async (
         ? "https://ai-sdlc-maturity-assessor.vercel.app"
         : `https://ai-sdlc-maturity-assessor.vercel.app${route}`;
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/);
-    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /.+/);
+    const ogDescription = await page.locator('meta[property="og:description"]').getAttribute("content");
+    const twitterDescription = await page.locator('meta[name="twitter:description"]').getAttribute("content");
+    expect(ogDescription ?? "").not.toHaveLength(0);
+    if (route === "/") {
+      expect(ogDescription?.length ?? 0).toBeGreaterThanOrEqual(100);
+      expect(twitterDescription?.length ?? 0).toBeGreaterThanOrEqual(100);
+    }
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       "https://ai-sdlc-maturity-assessor.vercel.app/og.png",
@@ -300,6 +306,56 @@ test("Edit a copy loads the shared answers into the local assessment", async ({ 
   await expectScores(page, SAMPLE_SCORES.overall, SAMPLE_SCORES.areas);
 });
 
+test("enterprise page is linked from the nav and How it was built", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("link", { name: "Enterprise" }).click();
+  await expect(page).toHaveURL(/\/enterprise$/);
+  await expect(
+    page.getByText("This demo is intentionally lightweight. Here's how it would run in an enterprise."),
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Enterprise version" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Generic enterprise flow/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What each piece does" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "01 Sign-in and roles" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "02 No stored passwords" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "03 Reminders and approvals" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "04 AI where it helps" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "05 Saved records and audit trail" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "06 Logging" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Governance" })).toBeVisible();
+  await expect(
+    page.getByText("Human approval gates: automation never closes a decision on its own; a person approves."),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "← Back to How it was built" })).toBeVisible();
+  await expect(page.locator("body")).not.toContainText(/microsoft/i);
+  await expect(page).toHaveTitle("Enterprise version | AI-SDLC Maturity Assessor");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "This demo is intentionally lightweight. Here's how it would run in an enterprise.",
+  );
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://ai-sdlc-maturity-assessor.vercel.app/enterprise",
+  );
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute(
+    "content",
+    "https://ai-sdlc-maturity-assessor.vercel.app/enterprise",
+  );
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    "https://ai-sdlc-maturity-assessor.vercel.app/og.png",
+  );
+
+  await page.goto("/how-it-was-built");
+  await expect(page.getByRole("heading", { name: "Enterprise version" })).toBeVisible();
+  await expect(
+    page.getByText("This demo stays small on purpose: no sign-in and no database."),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "See how it would run in an enterprise." }).click();
+  await expect(page).toHaveURL(/\/enterprise$/);
+  await expect(page.getByRole("heading", { name: "Enterprise version" })).toBeVisible();
+});
+
 test("how it was built embeds the whiteboard video", async ({ page, request }) => {
   await page.goto("/");
   await page.getByRole("navigation").getByRole("link", { name: "How it was built" }).click();
@@ -455,7 +511,7 @@ test("keyboard can complete the full assessment with visible focus", async ({ pa
 
 test("pages do not overflow at 375 pixels wide", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  const paths = ["/", "/assess", sampleResultsPath(), "/roadmap", "/how-it-was-built"];
+  const paths = ["/", "/assess", sampleResultsPath(), "/roadmap", "/how-it-was-built", "/enterprise"];
   for (const path of paths) {
     await page.goto(path);
     const overflow = await page.evaluate(
@@ -474,6 +530,7 @@ test("tap targets on every page are at least 44 by 44 pixels", async ({ page }) 
     sampleResultsPath(),
     `/roadmap${sampleResultsPath().slice("/results".length)}`,
     "/how-it-was-built",
+    "/enterprise",
   ];
   for (const path of paths) {
     await page.goto(path);
