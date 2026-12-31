@@ -98,7 +98,7 @@ test("every route exposes absolute Open Graph and Twitter preview tags", async (
   page,
   request,
 }) => {
-  const routes = ["/", "/assess", "/results", "/roadmap", "/how-it-was-built"];
+  const routes = ["/", "/assess", "/results", "/roadmap", "/how-it-was-built", "/enterprise"];
   for (const route of routes) {
     await page.goto(route);
     const expectedUrl =
@@ -307,12 +307,26 @@ test("enterprise page is linked from the nav and How it was built", async ({ pag
   await expect(
     page.getByText("This demo is intentionally lightweight. Here's how it would run in an enterprise."),
   ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Enterprise version" })).toBeVisible();
   await expect(page.getByRole("img", { name: /Generic enterprise flow/ })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Sign-in and roles" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Governance notes" })).toBeVisible();
-  await expect(page.getByText("Require human approval before a roadmap change is treated as final.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What each piece does" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "01 Sign-in and roles" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "02 No stored passwords" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "03 Reminders and approvals" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "04 AI where it helps" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "05 Saved records and audit trail" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "06 Logging" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Governance" })).toBeVisible();
+  await expect(
+    page.getByText("Human approval gates: automation never closes a decision on its own; a person approves."),
+  ).toBeVisible();
+  await expect(page.getByRole("link", { name: "← Back to How it was built" })).toBeVisible();
   await expect(page.locator("body")).not.toContainText(/microsoft/i);
-  await expect(page).toHaveTitle("Enterprise version · AI-SDLC Maturity Assessor");
+  await expect(page).toHaveTitle("Enterprise version | AI-SDLC Maturity Assessor");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    "This demo is intentionally lightweight. Here's how it would run in an enterprise.",
+  );
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     "href",
     "https://ai-sdlc-maturity-assessor.vercel.app/enterprise",
@@ -325,10 +339,13 @@ test("enterprise page is linked from the nav and How it was built", async ({ pag
     "content",
     "https://ai-sdlc-maturity-assessor.vercel.app/og.png",
   );
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /.+/);
 
   await page.goto("/how-it-was-built");
-  await page.getByRole("link", { name: "See the enterprise reference page" }).click();
+  await expect(page.getByRole("heading", { name: "Enterprise version" })).toBeVisible();
+  await expect(
+    page.getByText("This demo stays small on purpose: no sign-in and no database."),
+  ).toBeVisible();
+  await page.getByRole("link", { name: "See how it would run in an enterprise." }).click();
   await expect(page).toHaveURL(/\/enterprise$/);
   await expect(page.getByRole("heading", { name: "Enterprise version" })).toBeVisible();
 });

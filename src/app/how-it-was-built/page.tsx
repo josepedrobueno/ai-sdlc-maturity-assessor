@@ -53,12 +53,10 @@ export default function HowItWasBuiltPage() {
       <section className="stack">
         <h2>Enterprise version</h2>
         <p>
-          This demo stays in the browser, with no sign-in and no database. An
-          enterprise version would add those controls.{" "}
+          This demo stays small on purpose: no sign-in and no database.{" "}
           <Link className="footer-link" href="/enterprise">
-            See the enterprise reference page
+            See how it would run in an enterprise.
           </Link>
-          .
         </p>
       </section>
 

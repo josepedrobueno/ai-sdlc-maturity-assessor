@@ -509,6 +509,18 @@ details.panel summary {
   display: block;
 }
 
+.enterprise-card {
+  border-top: 3px solid var(--sun);
+}
+
+.enterprise-card h3 {
+  margin-bottom: 0.4rem;
+}
+
+.enterprise-card p + p {
+  margin-top: 0.45rem;
+}
+
 @media (min-width: 800px) {
   .enterprise-diagram-wide {
     display: block;
