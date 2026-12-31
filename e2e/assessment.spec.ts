@@ -106,7 +106,13 @@ test("every route exposes absolute Open Graph and Twitter preview tags", async (
         ? "https://ai-sdlc-maturity-assessor.vercel.app"
         : `https://ai-sdlc-maturity-assessor.vercel.app${route}`;
     await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /.+/);
-    await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", /.+/);
+    const ogDescription = await page.locator('meta[property="og:description"]').getAttribute("content");
+    const twitterDescription = await page.locator('meta[name="twitter:description"]').getAttribute("content");
+    expect(ogDescription ?? "").not.toHaveLength(0);
+    if (route === "/") {
+      expect(ogDescription?.length ?? 0).toBeGreaterThanOrEqual(100);
+      expect(twitterDescription?.length ?? 0).toBeGreaterThanOrEqual(100);
+    }
     await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
       "content",
       "https://ai-sdlc-maturity-assessor.vercel.app/og.png",
